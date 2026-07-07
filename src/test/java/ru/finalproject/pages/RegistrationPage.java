@@ -11,17 +11,18 @@ import static com.codeborne.selenide.Selenide.$;
 
 public class RegistrationPage extends BasePage<RegistrationPage> {
 
-    // Попап регистрации показывается только после клика "Нет аккаунта" на /login.
-    // Прямая навигация на /registration не открывает попап, поэтому path = /login.
+    // Форма регистрации — это попап внутри страницы /login, а не отдельная страница.
+    // Прямой переход на /registration его не открывает, поэтому открываем /login и кликаем "Нет аккаунта".
     private static final String PATH = "/login";
 
     private final SelenideElement emailInput       = $("[name='email']");
     private final SelenideElement passwordInput    = $("[name='password']");
     private final SelenideElement confirmInput     = $("[name='submitPassword']");
-    // Используем [class*=] вместо хэшированного CSS-модульного класса для устойчивости к пересборке фронта
+    // CSS Modules генерирует классы с хэшем — ищем по префиксу через [class*='...'],
+    // чтобы селектор не сломался после пересборки фронтенда
     private final SelenideElement submitButton     = $("[class*='popUp_shell'] button[type='submit']");
     private final SelenideElement errorMessage     = $("[class*='input_span']");
-    // Кнопка "Выйти" появляется после успешной регистрации и автологина
+    // После успешной регистрации SPA автоматически выполняет вход — появляется кнопка меню пользователя
     private final SelenideElement successIndicator = $("button.btnSmall");
     private final SelenideElement noAccountButton  = $(byText("Нет аккаунта"));
 

@@ -14,7 +14,8 @@ public class LoginPage extends BasePage<LoginPage> {
 
     private final SelenideElement emailInput    = $("[name='email']");
     private final SelenideElement passwordInput = $("[name='password']");
-    // Используем [class*=] вместо хэшированного CSS-модульного класса для устойчивости к пересборке фронта
+    // CSS-классы в проекте генерируются с хэшем (CSS Modules). Селектор [class*='...']
+    // ищет по префиксу имени класса и не сломается при пересборке фронтенда.
     private final SelenideElement submitButton  = $("[class*='popUp_shell'] button[type='submit']");
     private final SelenideElement userMenu      = $("button.btnSmall");
     private final SelenideElement errorMessage  = $("[class*='input_span']");
@@ -30,7 +31,8 @@ public class LoginPage extends BasePage<LoginPage> {
         emailInput.shouldBe(visible).setValue(user.getEmail());
         passwordInput.setValue(user.getPassword());
         submitButton.click();
-        userMenu.shouldBe(visible); // Wait until session is established
+        // Ждём появления меню пользователя — только после этого сессия считается открытой
+        userMenu.shouldBe(visible);
         return this;
     }
 

@@ -33,14 +33,15 @@ public class HomePage extends BasePage<HomePage> {
     public AdvertCardPage findAndOpenListing(String title) {
         $(".card").shouldBe(visible);
 
-        // Page 1: extended wait — React fetches fresh listings asynchronously after mount,
-        // so newly created listings may appear after the initial render of cached state.
+        // После создания/редактирования объявления SPA перенаправляет на главную и заново
+        // запрашивает список с сервера. Новое объявление появится только после ответа API —
+        // поэтому на первой странице ждём дольше.
         SelenideElement card = waitForCard(title, Duration.ofSeconds(20));
         if (card != null) {
             return clickAndOpen(card);
         }
 
-        // Pages 2+: instant check after pagination
+        // На страницах 2+ данные уже загружены — достаточно короткой проверки
         for (int page = 2; page <= 20; page++) {
             if (!nextBtn.exists() || nextBtn.has(Condition.attribute("disabled"))) break;
             nextBtn.click();
@@ -62,10 +63,9 @@ public class HomePage extends BasePage<HomePage> {
         return new AdvertCardPage();
     }
 
-    /**
-     * Polls via JS for a card containing `title`, atomically in the browser.
-     * JS execution avoids stale-element issues; WebDriverWait handles React async renders.
-     */
+    // Поиск через JavaScript, а не через Selenide-коллекцию, потому что React может
+    // перерисовать карточки в момент итерации — это вызывает StaleElementReferenceException.
+    // JS-запрос выполняется атомарно в браузере и не подвержен этой проблеме.
     private SelenideElement waitForCard(String title, Duration timeout) {
         try {
             WebElement el = new WebDriverWait(WebDriverRunner.getWebDriver(), timeout)
