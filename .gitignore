@@ -1,0 +1,9 @@
+target/
+build/
+.idea/
+*.iml
+.vscode/
+.playwright-mcp/
+allure-results/
+allure-report/
+*.log
